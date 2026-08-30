@@ -1,16 +1,16 @@
+import 'dotenv/config'
 import express from 'express'
 import cors from 'cors'
 import mongoose from 'mongoose'
 
 const app = express()
 const PORT = process.env.PORT || 5000
-const MONGO_URI = process.env.MONGO_URI || 'mongodb://localhost:27017/simplelogin'
 
 app.use(cors())
 app.use(express.json())
 
 mongoose
-  .connect(MONGO_URI)
+  .connect(process.env.MONGO_URL)
   .then(() => console.log('MongoDB connected successfully'))
   .catch((error) => {
     console.error('MongoDB connection failed:', error.message)
@@ -18,10 +18,10 @@ mongoose
 
 const studentSchema = new mongoose.Schema(
   {
-    name: { type: String, required: true },
-    emailAddress: { type: String, required: true },
-    phoneNumber: { type: String, required: true },
-    education: { type: String, required: true },
+    name: { type: String, required: true, trim: true },
+    email: { type: String, required: true, trim: true },
+    mobileNumber: { type: String, required: true, trim: true },
+    course: { type: String, required: true, trim: true },
   },
   { timestamps: true },
 )
@@ -29,50 +29,84 @@ const studentSchema = new mongoose.Schema(
 const Student = mongoose.model('Student', studentSchema)
 
 app.get('/api/health', (req, res) => {
-  res.json({ status: 'ok', message: 'Backend is running' })
-})
-
-app.post('/api/students', async (req, res) => {
-  try {
-    const { name, emailAddress, phoneNumber, education } = req.body
-
-    if (!name || !emailAddress || !phoneNumber || !education) {
-      return res.status(400).json({ message: 'All fields are required.' })
-    }
-
-    const student = await Student.create({
-      name,
-      emailAddress,
-      phoneNumber,
-      education,
-    })
-
-    res.status(201).json(student)
-  } catch (error) {
-    res.status(500).json({ message: error.message })
-  }
+  res.status(200).json({ success: true, message: 'Backend is running' })
 })
 
 app.get('/api/students', async (req, res) => {
   try {
     const students = await Student.find().sort({ createdAt: -1 })
-    res.json(students)
+    res.status(200).json({
+      success: true,
+      message: 'Students fetched successfully',
+      data: students,
+    })
   } catch (error) {
-    res.status(500).json({ message: error.message })
+    res.status(500).json({ success: false, message: error.message })
+  }
+})
+
+app.post('/api/students', async (req, res) => {
+  try {
+    const { name, email, mobileNumber, course } = req.body
+
+    if (!name || !email || !mobileNumber || !course) {
+      return res.status(400).json({
+        success: false,
+        message: 'Name, email, mobile number, and course are required.',
+      })
+    }
+
+    const student = await Student.create({ name, email, mobileNumber, course })
+
+    res.status(201).json({
+      success: true,
+      message: 'Student added successfully',
+      data: student,
+    })
+  } catch (error) {
+    res.status(500).json({ success: false, message: error.message })
+  }
+})
+
+app.put('/api/students/:id', async (req, res) => {
+  try {
+    const { name, email, mobileNumber, course } = req.body
+
+    const student = await Student.findByIdAndUpdate(
+      req.params.id,
+      { name, email, mobileNumber, course },
+      { new: true, runValidators: true },
+    )
+
+    if (!student) {
+      return res.status(404).json({ success: false, message: 'Student not found.' })
+    }
+
+    res.status(200).json({
+      success: true,
+      message: 'Student updated successfully',
+      data: student,
+    })
+  } catch (error) {
+    res.status(500).json({ success: false, message: error.message })
   }
 })
 
 app.delete('/api/students/:id', async (req, res) => {
   try {
-    const deletedStudent = await Student.findByIdAndDelete(req.params.id)
+    const student = await Student.findByIdAndDelete(req.params.id)
 
-    if (!deletedStudent) {
-      return res.status(404).json({ message: 'Student not found.' })
+    if (!student) {
+      return res.status(404).json({ success: false, message: 'Student not found.' })
     }
 
-    res.json({ message: 'Student removed successfully.' })
+    res.status(200).json({
+      success: true,
+      message: 'Student deleted successfully',
+      data: student,
+    })
   } catch (error) {
-    res.status(500).json({ message: error.message })
+    res.status(500).json({ success: false, message: error.message })
   }
 })
 

@@ -5,9 +5,9 @@ import './App.css'
 
 const initialForm = {
   name: '',
-  emailAddress: '',
-  phoneNumber: '',
-  education: '',
+  email: '',
+  mobileNumber: '',
+  course: '',
 }
 
 function StudentFormPage() {
@@ -42,7 +42,7 @@ function StudentFormPage() {
         throw new Error(data.message || 'Failed to save student')
       }
 
-      setMessage('Data saved successfully to MongoDB.')
+      setMessage(data.message || 'Data saved successfully to MongoDB.')
       setError('')
       setFormData(initialForm)
     } catch (err) {
@@ -81,35 +81,35 @@ function StudentFormPage() {
           </label>
 
           <label>
-            Email Address
+            Email
             <input
               type="email"
-              name="emailAddress"
-              value={formData.emailAddress}
+              name="email"
+              value={formData.email}
               onChange={handleChange}
               placeholder="Enter email address"
             />
           </label>
 
           <label>
-            Phone Number
+            Mobile Number
             <input
               type="tel"
-              name="phoneNumber"
-              value={formData.phoneNumber}
+              name="mobileNumber"
+              value={formData.mobileNumber}
               onChange={handleChange}
-              placeholder="Enter phone number"
+              placeholder="Enter mobile number"
             />
           </label>
 
           <label>
-            Education
+            Course
             <input
               type="text"
-              name="education"
-              value={formData.education}
+              name="course"
+              value={formData.course}
               onChange={handleChange}
-              placeholder="Enter education details"
+              placeholder="Enter course name"
             />
           </label>
 

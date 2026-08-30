@@ -10,9 +10,15 @@ function StudentListPage() {
     try {
       const response = await fetch(API_URL)
       const data = await response.json()
-      setStudents(data)
+
+      if (!response.ok) {
+        throw new Error(data.message || 'Failed to fetch students')
+      }
+
+      setStudents(Array.isArray(data.data) ? data.data : [])
     } catch (error) {
       console.error('Error fetching students:', error)
+      setStudents([])
     } finally {
       setLoading(false)
     }
@@ -59,15 +65,15 @@ function StudentListPage() {
               </div>
               <div className="student-row">
                 <strong>Email:</strong>
-                <span>{student.emailAddress}</span>
+                <span>{student.email}</span>
               </div>
               <div className="student-row">
-                <strong>Phone:</strong>
-                <span>{student.phoneNumber}</span>
+                <strong>Mobile Number:</strong>
+                <span>{student.mobileNumber}</span>
               </div>
               <div className="student-row">
-                <strong>Education:</strong>
-                <span>{student.education}</span>
+                <strong>Course:</strong>
+                <span>{student.course}</span>
               </div>
 
               <button className="delete-btn" onClick={() => handleDelete(student._id)}>
